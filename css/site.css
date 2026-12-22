@@ -1,0 +1,86 @@
+/* What only this page has: gold leaf lettering, the mosaic wall, the parts list and the specification sheet. */
+
+html { color-scheme: dark; }
+.note p:not(.numeral), .cars__text > p, .sheet th { color: #dfe9e3; }
+.shout {
+  color: transparent;
+  background: linear-gradient(100deg, #f4d584 0%, #fff3cf 22%, #d9a238 48%, #ffe9ae 66%, #c98f25 100%) 0 0 / 180% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  padding: .04em .03em .06em 0;
+}
+.button, .top__motion { background: linear-gradient(#ffdf94, #dba33a); color: #22170a; }
+.button:hover, .top__motion:hover { background: linear-gradient(#fff0c4, #edb84e); }
+
+.at-tank { height: 38svh; }
+.at-jug { bottom: 5.500%; height: 13svh; }
+.paint { background: var(--floor); }
+.paint h2 { font-size: clamp(2.2rem, 4vw, 3.8rem); }
+.at-can { left: 16%; height: 40svh; }
+
+/* Turquoise mosaic wall, drawn as an eight-pointed star tile */
+.cars__film {
+  background:
+    radial-gradient(ellipse 75% 60% at 62% 62%, #0000, #0a2329d9),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%230f5561'/%3E%3Cg stroke='%23d6a440' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath fill='%231893a0' d='M60 12 71 33 94 26 87 49 108 60 87 71 94 94 71 87 60 108 49 87 26 94 33 71 12 60 33 49 26 26 49 33Z'/%3E%3Cpath fill='%230b3e48' d='M60 36 67 43 77 43 77 53 84 60 77 67 77 77 67 77 60 84 53 77 43 77 43 67 36 60 43 53 43 43 53 43Z'/%3E%3Cpath fill='%2332bcc6' d='M60 49 71 60 60 71 49 60Z'/%3E%3Cpath fill='none' d='M0 60H12M108 60H120M60 0V12M60 108V120M0 0 26 26M120 0 94 26M0 120 26 94M120 120 94 94'/%3E%3Cpath fill='%2314737f' d='M0 0H22L0 22ZM120 0V22L98 0ZM0 120V98L22 120ZM120 120H98L120 98Z'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 9rem;
+}
+.at-car { left: 32%; top: 48%; height: min(36vw, 76svh); }
+.cars__text h3 { margin-top: 1.4rem; }
+.cars__text > p { margin-top: .6rem; min-height: 7.4em; max-width: 28rem; }
+.chapters { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+.chapters button { min-height: 2.75rem; padding: 0 1.1rem; background: none; border: 1px solid var(--ink); border-radius: 99px; }
+.chapters button:hover { background: var(--floor); }
+.chapters button[aria-current] { background: var(--ink); color: #22170a; font-weight: 600; }
+
+/* Cards as small gold bars */
+.cards { top: 58%; }
+.cards li {
+  aspect-ratio: 1;
+  color: #3a2706;
+  background: linear-gradient(150deg, #fff1c2, #e6b248 42%, #f6d584 60%, #bd8524);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 .45rem #ffffff2e, inset 0 0 0 calc(.45rem + 1px) #7a520f55, 0 20px 40px -14px #000000b3;
+  text-shadow: 0 1px 0 #fff3cf99;
+  padding: 1.1rem 1.2rem;
+}
+.cards li:nth-child(1) { --y: -15vw; }
+.cards li:nth-child(2) { --y: -20vw; }
+.cards li:nth-child(3) { --y: -17vw; }
+
+/* The parts list */
+.parts { padding: clamp(5rem, 11vw, 10rem) var(--edge); background: var(--floor); }
+.parts ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0 clamp(2rem, 5vw, 5rem); margin-top: clamp(2rem, 4vw, 4rem); }
+.parts li { padding: 1.3rem 0 1.6rem; border-top: 1px solid var(--line); }
+.parts h3 { font-size: 1.55rem; }
+.parts p { margin-top: .5rem; color: #dfe9e3; }
+
+.sheet { padding: clamp(5rem, 11vw, 10rem) var(--edge); }
+.sheet table { width: 100%; margin-top: clamp(2rem, 4vw, 4rem); border-collapse: collapse; }
+.sheet caption { padding-bottom: 1rem; text-align: left; color: var(--muted); }
+.sheet tr { border-top: 1px solid var(--line); }
+.sheet th, .sheet td { padding: .85rem 0; text-align: left; vertical-align: baseline; font-weight: 400; }
+.sheet th { padding-right: 1.5rem; }
+.sheet td { width: 52%; font: 650 clamp(1.15rem, 1.9vw, 1.7rem) / 1.2 var(--display); }
+
+.foot { background: #081c21; color: var(--muted); }
+.foot__credit { color: var(--ink); }
+
+@media (max-width: 760px) {
+  .top { gap: .4rem .5rem; }
+  .top__name { font-size: 1.05rem; white-space: nowrap; }
+  .top__motion { min-width: 0; padding: 0 .9rem; }
+  .cards { top: 56svh; }
+  .at-engine { left: 70%; top: 19svh; height: 32svh; }
+  .at-tank { height: 18svh; }
+  .at-jug { bottom: 21%; height: 9svh; }
+  .paint .note { top: 5svh; }
+  .at-can { left: 22%; top: 38svh; height: 20svh; }
+  .at-car { left: 50%; top: 55svh; height: 66vw; }
+  .cards li { aspect-ratio: 5 / 6; padding: .8rem; }
+  .cards li:nth-child(1) { --y: -40vw; }
+  .cards li:nth-child(2) { --y: -52vw; }
+  .cards li:nth-child(3) { --y: -40vw; }
+  .cars__text > p { min-height: 0; }
+  .sheet .shout, .parts .shout { font-size: min(12.200vw, 11svh); }
+  .sheet td { width: 48%; }
+}

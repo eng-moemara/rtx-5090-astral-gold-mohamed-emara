@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RTX 5090 Astral Gold by Mohamed Emara</title>
+  <meta name="description" content="Open the gold ROG Astral RTX 5090 Dhahab Edition in 3D, melt its parts and see every component under the shroud.">
+  <meta name="author" content="Mohamed Emara">
+  <meta name="theme-color" content="#0d2a31">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="RTX 5090 Astral Gold by Mohamed Emara">
+  <meta property="og:description" content="Open the gold graphics card in 3D and see every component under the shroud.">
+  <meta property="og:url" content="https://eng-moemara.github.io/rtx-5090-astral-gold-mohamed-emara/">
+  <meta property="og:image" content="https://eng-moemara.github.io/rtx-5090-astral-gold-mohamed-emara/docs/preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d2a31'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23f0bd55' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%2332bcc6'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Noto+Serif+Display:wdth,wght@62.5..100,500..900&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/pour.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="javascript/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#specifications">Skip to all specifications</a>
+
+  <header class="top">
+    <a class="top__name" href="#card">RTX 5090 Astral Gold <span>by Mohamed Emara</span></a>
+    <nav class="top__nav" aria-label="Sections">
+      <a href="#card">Card</a>
+      <a href="#cooling">Cooling</a>
+      <a href="#inside">Inside</a>
+      <a href="#parts">Parts</a>
+      <a href="#specifications">Specs</a>
+    </nav>
+    <button class="top__motion" type="button" id="motion-toggle">Pause motion</button>
+  </header>
+
+  <!-- One transparent canvas in front of the page. Models sit on the elements marked data-model. -->
+  <canvas class="stage" id="stage" aria-hidden="true"></canvas>
+
+  <main>
+    <section class="opener" id="card" aria-labelledby="page-title">
+      <div class="opener__view">
+        <h1 class="shout" id="page-title">Melt<br>the<br>gold</h1>
+        <a class="textlink" href="#specifications">All specifications <span aria-hidden="true">→</span></a>
+        <div class="note">
+          <p class="numeral" aria-hidden="true">1</p>
+          <h2>The Dhahab Edition</h2>
+          <p>An ASUS ROG Astral RTX 5090 in real gold plate. Scroll to open it and shake out what is inside.</p>
+          <a class="button" href="#inside">Look inside</a>
+        </div>
+        <div data-model="engine" class="at-engine"></div>
+        <div data-model="tank" class="at-tank"></div>
+      </div>
+    </section>
+
+    <section class="oil" id="cooling" aria-labelledby="cooling-title">
+      <p class="numeral" aria-hidden="true">2</p>
+      <h2 class="shout" id="cooling-title">Move<br>575 watts</h2>
+      <div class="note">
+        <p>That much heat leaves a chip smaller than a matchbox. A vapor chamber spreads it, heat pipes lift it, fins let it go and four fans carry it away.</p>
+      </div>
+      <div data-model="cylinder" class="at-cylinder"></div>
+      <div data-model="fan" class="at-fan"></div>
+      <div data-model="jug" class="at-jug"></div>
+    </section>
+
+    <section class="paint" aria-labelledby="pour-title">
+      <div class="note">
+        <h2 id="pour-title">Then it is plated</h2>
+        <p>6.5 grams of gold cover the shroud and backplate. Turquoise mosaic runs along the edges and lights up around two of the fans.</p>
+      </div>
+      <div data-model="can" class="at-can"></div>
+      <div data-model="ribbon" class="at-ribbon"></div>
+    </section>
+
+    <section class="cars" id="inside" aria-labelledby="inside-title">
+      <div class="cars__film" aria-hidden="true"></div>
+      <ul class="cards" id="cards" aria-live="polite">
+        <li><span></span><b></b><small></small></li>
+        <li><span></span><b></b><small></small></li>
+        <li><span></span><b></b><small></small></li>
+      </ul>
+      <div data-model="card" class="at-car"></div>
+      <div class="cars__text">
+        <h2 class="shout" id="inside-title">Take<br>it apart</h2>
+        <h3 id="chapter-title"></h3>
+        <p id="chapter-text"></p>
+        <div class="chapters" id="chapters" role="group" aria-label="Choose what to see"></div>
+      </div>
+    </section>
+
+    <section class="parts" id="parts" aria-labelledby="parts-title">
+      <h2 class="shout" id="parts-title">Front to back</h2>
+      <ol>
+        <li><h3>Shroud</h3><p>Die-cast metal, plated in gold. It holds three fans and braces the board, so a heavy card does not bend.</p></li>
+        <li><h3>Four fans</h3><p>Three push air in from the front. The fourth sits in the backplate and pulls it out the other side.</p></li>
+        <li><h3>Fins and heat pipes</h3><p>The fourth fan leaves room for fins packed closer together, which gives heat more metal to leave through.</p></li>
+        <li><h3>Vapor chamber</h3><p>A sealed, flat metal box with a little liquid inside. Milled channels let the heat pipes pass through without being flattened. ASUS measured over 10 percent better cooling.</p></li>
+        <li><h3>Thermal pad</h3><p>A phase-change pad melts slightly as the GPU warms up and fills the tiny gaps between chip and cooler.</p></li>
+        <li><h3>GPU</h3><p>GB202, the largest chip of its generation: 92.2 billion transistors in 21,760 CUDA cores.</p></li>
+        <li><h3>Memory</h3><p>32 GB of GDDR7 around the GPU on a 512-bit bus. It moves 1,792 gigabytes every second.</p></li>
+        <li><h3>Power stages</h3><p>80-amp MOSFETs with 35 percent more headroom than a standard design feed the GPU clean current.</p></li>
+        <li><h3>Backplate</h3><p>Gold again, with the fourth fan, a spring bracket behind the GPU and turquoise mosaic in the corners.</p></li>
+      </ol>
+    </section>
+
+    <section class="sheet" id="specifications" aria-labelledby="sheet-title">
+      <h2 class="shout" id="sheet-title">All the<br>numbers</h2>
+      <table>
+        <caption>ROG Astral GeForce RTX 5090 Dhahab OC Edition</caption>
+        <tbody>
+          <tr><th scope="row">GPU</th><td>NVIDIA GeForce RTX 5090 (GB202)</td></tr>
+          <tr><th scope="row">CUDA cores</th><td>21,760</td></tr>
+          <tr><th scope="row">Ray tracing cores</th><td>170, 4th generation</td></tr>
+          <tr><th scope="row">Tensor cores</th><td>680, 5th generation</td></tr>
+          <tr><th scope="row">Transistors</th><td>92.2 billion</td></tr>
+          <tr><th scope="row">Boost clock, OC mode</th><td>2,610 MHz</td></tr>
+          <tr><th scope="row">Boost clock, default mode</th><td>2,580 MHz</td></tr>
+          <tr><th scope="row">Memory</th><td>32 GB GDDR7</td></tr>
+          <tr><th scope="row">Memory bus</th><td>512-bit</td></tr>
+          <tr><th scope="row">Memory speed</th><td>28 Gbps</td></tr>
+          <tr><th scope="row">Memory bandwidth</th><td>1,792 GB/s</td></tr>
+          <tr><th scope="row">Graphics power</th><td>575 W</td></tr>
+          <tr><th scope="row">Power connector</th><td>1 × 16-pin</td></tr>
+          <tr><th scope="row">Recommended power supply</th><td>1,000 W</td></tr>
+          <tr><th scope="row">Video outputs</th><td>3 × DisplayPort 2.1b, 2 × HDMI 2.1b</td></tr>
+          <tr><th scope="row">Interface</th><td>PCI Express 5.0</td></tr>
+          <tr><th scope="row">Size</th><td>357.6 × 149.3 × 76 mm</td></tr>
+          <tr><th scope="row">Thickness</th><td>3.8 slots</td></tr>
+          <tr><th scope="row">Fans</th><td>4</td></tr>
+          <tr><th scope="row">Gold plating</th><td>6.5 g, 999 fine</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="foot__credit">Designed and developed by Mohamed Emara.</p>
+    <p>Figures come from <a href="https://rog.asus.com/eg-en/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-o32g-dhahab-edition/">ASUS</a>, <a href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/">NVIDIA</a>, <a href="https://www.notebookcheck.net/Asus-announces-GeForce-RTX-5090-ROG-Astral-Dhahab-OC-Edition-graphics-card.957533.0.html">Notebookcheck</a> and <a href="https://en.wikipedia.org/wiki/GeForce_RTX_50_series">Wikipedia</a>. Percentages are ASUS’s own measurements.</p>
+    <p>An independent fan project, not connected to ASUS or NVIDIA. ROG, Astral, GeForce and RTX are their owners’ trademarks. The 3D models are original and simplified. 3D by <a href="https://threejs.org">Three.js</a>.</p>
+  </footer>
+</body>
+</html>

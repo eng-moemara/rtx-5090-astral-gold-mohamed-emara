@@ -1,0 +1,23 @@
+/* Design tokens: a desert night, turquoise mosaic, and gold for everything that is said. */
+
+:root {
+  color-scheme: dark;
+  --paint: #1893a0;
+  --ground: #0d2a31;  /* walls */
+  --floor: #123840;   /* the band everything stands on */
+  --glow: #11404a;
+  --ink: #f7dfa3;
+  --muted: #a9c3c1;
+  --line: #f7dfa33d;
+
+  --font: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --display: "Noto Serif Display", "Bodoni MT Condensed", "Didot", "Times New Roman", serif;
+  --text-s: .9375rem;
+  --text-m: 1.0625rem;
+  --text-l: 1.5rem;
+  --shout: clamp(3.4rem, min(10.2vw, 19svh), 11.5rem);
+  --shout-m: clamp(3rem, min(7.4vw, 14svh), 8rem);
+
+  --edge: clamp(1.1rem, 5vw, 5.5rem);
+  --top-height: 4.5rem;
+}
