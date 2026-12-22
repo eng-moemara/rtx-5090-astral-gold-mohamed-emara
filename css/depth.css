@@ -1,0 +1,65 @@
+/* The way into the card: a scene that fills the screen, one note per layer, and the depth menu. */
+
+.scene, .lines { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lines { z-index: 1; }
+.lines path { fill: none; stroke: var(--glow); stroke-width: 2; stroke-linejoin: bevel; }
+main { position: relative; z-index: 2; }
+
+.stage { position: relative; min-height: 180svh; padding: 0 var(--edge); }
+.stage--card { min-height: 125svh; pointer-events: none; }
+.stage--card > div { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: end; gap: 1rem 4rem; padding: 0 9rem 2.6rem 0; }
+.stage--card h1 { font-size: clamp(2.9rem, min(8.6vw, 16svh), 10rem); }
+.stage--card p { max-width: 25rem; padding-bottom: .7rem; }
+.stage--picture { min-height: 230svh; }
+
+/* The scan line: mesh on its left, the finished render on its right */
+.scan { position: fixed; z-index: 1; top: 0; bottom: 0; left: calc(var(--cut, .5) * 100%); width: 2px; margin-left: -1px; background: var(--glow); pointer-events: none; }
+.scan span { position: absolute; top: 5.2rem; padding: .2rem .7rem; line-height: 1.3; }
+.scan span:first-child { right: 2px; background: var(--glow); color: #000; }
+.scan span:last-child { left: 2px; background: #000; }
+
+.note { position: sticky; top: 7rem; width: min(100%, 25rem); padding: 1.6rem 1.7rem 1.7rem; background: var(--teal); }
+.note h2 { font-size: clamp(2.2rem, 3.5vw, 3.4rem); }
+.note p { margin-top: .9rem; }
+.sum { margin-top: 1.1rem; display: grid; gap: .15rem; }
+.sum div { display: grid; grid-template-columns: 7.8rem 1fr; align-items: baseline; gap: .8rem; }
+.sum dt { order: 2; color: #b9dfe1; }
+.sum dd { text-align: right; font-size: 1.75rem; font-weight: 600; line-height: 1.15; }
+.sum div:last-child dd { color: var(--gold); }
+
+.label { position: fixed; z-index: 3; width: 13.5rem; padding: .55rem .9rem .6rem; background: #000; border-left: 3px solid var(--glow); line-height: 1.3; opacity: 0; visibility: hidden; }
+.label b { display: block; font-size: 1.25rem; font-weight: 600; color: var(--gold); }
+.label--fins { left: 47vw; top: 5.5rem; }
+.label--pipes { left: 56vw; bottom: 2.4rem; }
+.label--back { right: 13rem; top: 5.5rem; }
+
+/* Depth menu: the card in cross-section, front on top. The line shows how deep you are. */
+.depth { position: fixed; z-index: 15; right: var(--edge); top: 6rem; bottom: 2.4rem; width: 7.6rem; display: flex; flex-direction: column; gap: 3px; }
+.depth a { --shade: #1b2324; flex: var(--thick) 1 2.1rem; display: flex; align-items: center; padding: 0 .8rem; background: var(--shade); text-decoration: none; line-height: 1; }
+.depth a:first-of-type { clip-path: polygon(1rem 0, 100% 0, 100% 100%, 0 100%, 0 1rem); }
+.depth a:last-of-type { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1rem), calc(100% - 1rem) 100%, 0 100%); }
+.depth a:hover { --shade: #32494b; }
+.depth a[aria-current] { --shade: var(--gold); color: #000; font-weight: 600; }
+.depth i { position: absolute; right: calc(100% + 5px); top: var(--depth, 0); width: 1rem; height: 1.1rem; translate: 0 -50%; background: var(--glow); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+
+@media (max-width: 760px) {
+  .stage { min-height: 170svh; }
+  .stage--card { min-height: 120svh; }
+  .stage--card > div { grid-template-columns: 1fr; align-content: end; padding: 0 0 5rem; }
+  .stage--card h1 { font-size: 15vw; }
+  .stage--picture { min-height: 220svh; }
+  .note { top: 5rem; width: 100%; padding: 1.1rem 1.2rem 1.2rem; }
+  .note p { margin-top: .5rem; line-height: 1.42; }
+  .note h2 { font-size: 2.1rem; }
+  .sum { margin-top: .5rem; gap: 0; }
+  .sum dd { font-size: 1.35rem; }
+  .label { width: 45vw; padding: .4rem .6rem; font-size: 1rem; }
+  .label b { font-size: 1.05rem; }
+  .label--back { display: none; }
+  .label--fins, .label--pipes { top: auto; bottom: 4.4rem; left: var(--edge); }
+  .label--pipes { left: auto; right: var(--edge); }
+  .depth { top: auto; bottom: 0; left: 0; right: 0; width: auto; height: 3.3rem; flex-direction: row; background: #000; padding-top: 3px; }
+  .depth a { flex: 1 1 0; justify-content: center; padding: 0; clip-path: none !important; font-size: 0; }
+  .depth a[aria-current] { flex-grow: 2.6; font-size: 1rem; }
+  .depth i { display: none; }
+}

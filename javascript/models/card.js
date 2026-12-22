@@ -6,7 +6,7 @@ import {
   MeshBasicMaterial, MeshStandardMaterial, Object3D, Path, PlaneGeometry, RepeatWrapping, RoundedBoxGeometry, Shape,
   SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3,
 } from '../vendor/three.js';
-import { lathe, mesh, metal, plastic } from '../stage.js';
+import { lathe, mesh, metal, plastic } from '../kit.js';
 
 const LENGTH = 357.6;
 const [W, H] = [149.3, LENGTH];
@@ -14,23 +14,15 @@ const FAN_Y = [-115, 0, 115];
 
 // --- materials ------------------------------------------------------------------
 
-/** Gold that can still be wet: above `wet.value` (a height in the scene) it is plated, below it is bare metal. */
-export function goldMaterial(wet, roughness = .24) {
-  const material = new MeshStandardMaterial({ color: '#ffc658', metalness: 1, roughness, envMapIntensity: 1.5, side: DoubleSide });
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.wet = wet;
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPlace; varying vec3 vBulge;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPlace = (modelMatrix * vec4(position, 1.)).xyz; vBulge = normalMatrix * vec3(position.x / 230. + .05 * sin(position.y * .045), position.y / 420., 0.);');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPlace; varying vec3 vBulge; uniform float wet;')
-      // Pressed metal is never quite flat: bending the normal lets the studio lights sweep across it.
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(normal + vBulge * .6);').replace('#include <color_fragment>', `
-      float run = 9. * sin(vPlace.x * .06 + sin(vPlace.x * .021) * 2.) + 5. * sin(vPlace.x * .14);
-      float plated = smoothstep(wet - 3., wet + 3., vPlace.y + run);
-      diffuseColor.rgb = mix(vec3(.34, .36, .38), diffuseColor.rgb, plated);`);
-  };
-  return material;
-}
-const always = { value: -1e6 };
-export const gold = goldMaterial(always);
+/** Gold plate. Pressed metal is never quite flat: bending the normal lets the studio lights sweep across it. */
+const gold = new MeshStandardMaterial({ color: '#ffbf45', metalness: 1, roughness: .2, envMapIntensity: 2.5, side: DoubleSide });
+gold.onBeforeCompile = (shader) => {
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBulge;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBulge = normalMatrix * vec3(position.x / 230. + .05 * sin(position.y * .045), position.y / 420., 0.);');
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBulge;')
+    .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(normal + vBulge * .9);')
+    .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularF90 = .2;'); // no white glare at the edges, gold stays gold
+};
 const steel = metal('#d5d9dc', .22);
 const nickel = metal('#c7ccd0', .2);
 const copper = metal('#c47a48', .25);
@@ -40,7 +32,7 @@ const chip = plastic('#2a2d31', .3);
 const glow = new MeshStandardMaterial({ color: '#0d5a66', emissive: '#22d3e6', emissiveIntensity: 1.5, roughness: .4 });
 
 /** Turquoise mosaic: small triangles, a few of them lit. */
-export const mosaic = (() => {
+const mosaic = (() => {
   const canvas = Object.assign(document.createElement('canvas'), { width: 512, height: 512 });
   const ctx = canvas.getContext('2d');
   const shades = ['#0b4a55', '#10707d', '#1893a0', '#0a3b45', '#2fc0cb', '#0f5f6b'];
@@ -105,7 +97,7 @@ const blade = (() => {
 })();
 
 /** A black fan with a gold hub, facing +z. spin(angle). */
-export function createFan(hubGold = gold) {
+function createFan(hubGold = gold) {
   const fan = new Group();
   const rotor = new Group();
   for (let i = 0; i < 7; i++) rotor.add(mesh(blade, black, { rz: (i / 7) * Math.PI * 2 }));
@@ -293,138 +285,35 @@ function backplate(metalGold) {
   return group;
 }
 
-/**
- * The whole card.
- *   open(0..1)     shroud and backplate swing apart around the bottom edge
- *   explode(0..1)  the layers pull apart, front to back
- *   coat(height)   gold above this height in the scene, bare metal below
- */
+/** The whole card. explode(0..1) pulls the layers apart from front to back, uncover(0..1) takes the cooler off, spin(angle) turns the fans. */
 export function createCard() {
   const card = new Group();
   const body = new Group();
   body.scale.setScalar(1 / LENGTH);
   card.add(body);
-  const wet = { value: -1e6 };
-  const plated = goldMaterial(wet);
-  const [front, fins, chamber, pcb, back, io] = [shroud(plated), finStack(), vaporChamber(), board(), backplate(plated), bracket()];
-  const swing = (part) => { const hinge = new Group(); hinge.position.y = -H / 2; part.position.y += H / 2; hinge.add(part); body.add(hinge); return hinge; };
-  const cooler = new Group();
-  cooler.add(front, fins);
-  const left = swing(cooler);
-  const right = swing(back);
-  body.add(chamber, pcb, io);
+  const [front, fins, chamber, pcb, back, io] = [shroud(gold), finStack(), vaporChamber(), board(), backplate(gold), bracket()];
+  body.add(front, fins, chamber, pcb, back, io);
+  body.rotation.z = -Math.PI / 2; // lies on its long side, as it does in a case
   const rest = { fins: fins.position.z, chamber: chamber.position.z, pcb: pcb.position.z };
-  let opened = 0;
 
-  card.open = (t) => {
-    opened = t;
-    left.rotation.set(0, t * .3, t * .44);
-    left.position.set(-t * 92, -H / 2 + t * 26, t * 20);
-    right.rotation.set(0, t * (Math.PI - .3), -t * .44, 'ZYX');
-    right.position.set(t * 92, -H / 2 + t * 26, -t * 10);
-    pcb.position.y = t * 34;
-    chamber.visible = t < .02;
+  /** Lift the shroud, the fins and the vapor chamber up and away, one after the other. */
+  card.uncover = (t) => {
+    [front, fins, chamber].forEach((part, i) => {
+      const up = Math.min(1, Math.max(0, t * 1.5 - i * .25));
+      part.position.x = -up * up * 460;
+      part.visible = up < 1;
+    });
   };
   card.explode = (t) => {
     front.position.z = t * 118;
     fins.position.z = rest.fins + t * 62;
     chamber.position.z = rest.chamber + t * 26;
-    chamber.visible = opened < .02 || t > 0;
     pcb.position.z = rest.pcb - t * 26;
     io.position.z = -t * 26;
     back.position.z = -t * 92;
   };
   card.spin = (a) => { front.spin(a); back.spin(a); };
-  card.coat = (height) => { wet.value = height; };
+  /** The layers, for lines that point at them. Their units are millimetres; x runs down, y along the card. */
+  card.parts = { front, fins, chamber, pcb, back };
   return card;
-}
-
-// --- what falls out ----------------------------------------------------------------
-const unit = (geometry, size) => geometry.clone().scale(1 / size, 1 / size, 1 / size);
-const nugget = (() => {
-  const geometry = new SphereGeometry(.5, 9, 7).toNonIndexed();
-  const p = geometry.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
-    const k = 1 + .26 * Math.sin(x * 9 + y * 5) * Math.cos(z * 8 + x * 3);
-    p.setXYZ(i, x * k * 1.2, y * k * .85, z * k);
-  }
-  geometry.computeVertexNormals();
-  return geometry;
-})();
-const screw = lathe([[0, .42], [.3, .4], [.34, .3], [.34, .16], [.15, .12], [.14, -.6], [0, -.7]], 20);
-const goldPart = metal('#e8b040', .2, { envMapIntensity: 1.3 });
-export const LOOSE_PARTS = [
-  { geometry: unit(memoryGeometry, 14), material: memoryFace, count: 16, size: .062 },
-  { geometry: new BoxGeometry(.78, 1, .07), material: metal('#9fb0c8', .07), count: 6, size: .085 },
-  { geometry: new RoundedBoxGeometry(1, 1, .7, 2, .1), material: metal('#6b6e72', .45), count: 14, size: .036 },
-  { geometry: new CylinderGeometry(.5, .5, 1.1, 24), material: metal('#2f3134', .35), count: 14, size: .034 },
-  { geometry: nugget, material: goldPart, count: 44, size: .036 },
-  { geometry: screw, material: steel, count: 18, size: .034 },
-];
-
-// --- the rest of the pour ------------------------------------------------------------
-/** The cooler standing up: hot chip and vapor chamber below, heat pipes, fins above. heat(time) sends warmth up the pipes. */
-export function createCooler() {
-  const cooler = new Group();
-  cooler.add(mesh(lathe([[0, .42], [.2, .42], [.31, .47], [.33, .5], [.31, .5], [.19, .44], [0, .44]], 64), gold));
-  for (let i = 0; i < 17; i++) cooler.add(mesh(new RoundedBoxGeometry(.92, .008, .5, 1, .003), i % 16 ? nickel : gold, { y: -.12 + i * .032 }));
-  const time = { value: 0 };
-  const pipe = metal('#c98a5e', .22);
-  pipe.onBeforeCompile = (shader) => {
-    shader.uniforms.time = time;
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp = position.y;');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUp; uniform float time;').replace('#include <emissivemap_fragment>', `
-      float cool = 1. - smoothstep(-.34, .3, vUp);
-      totalEmissiveRadiance += vec3(1., .22, .03) * cool * (.35 + .65 * smoothstep(.55, 1., sin(vUp * 26. - time * 5.)));`);
-  };
-  for (let i = 0; i < 5; i++) for (const z of [-.1, .1]) {
-    const x = -.36 + i * .18;
-    const points = [[x * .3, -.33, z * .6], [x * .75, -.3, z], [x, -.2, z], [x, 0, z], [x, .42, z]].map((p) => new Vector3(...p));
-    cooler.add(mesh(new TubeGeometry(new CatmullRomCurve3(points), 50, .021, 14), pipe));
-  }
-  cooler.add(mesh(new RoundedBoxGeometry(.62, .05, .42, 3, .015), nickel, { y: -.36 }));
-  cooler.add(mesh(new RoundedBoxGeometry(.5, .02, .36, 2, .006), copper, { y: -.395 }));
-  const hot = new MeshStandardMaterial({ color: '#4a1a08', emissive: '#ff5a14', emissiveIntensity: 1.4 });
-  cooler.add(mesh(new BoxGeometry(.24, .022, .2), hot, { y: -.418 }));
-  cooler.add(mesh(new RoundedBoxGeometry(.44, .02, .38, 2, .006), plastic('#1f3a2c', .5), { y: -.44 }));
-  cooler.add(mesh(new RoundedBoxGeometry(.9, .018, .5, 2, .006), boardBlack, { y: -.462 }));
-  cooler.heat = (t) => { time.value = t; hot.emissiveIntensity = 1.1 + .5 * Math.sin(t * 5); };
-  return cooler;
-}
-
-/** A graphite mould. fill(0..1) raises the gold; cool(0..1) lets it set and shows the stamp. */
-export function createMould(liquidGold) {
-  const mould = new Group();
-  const graphite = plastic('#2a2b2d', .7, { metalness: .3 });
-  const wall = (x, z, w, d) => mould.add(mesh(new RoundedBoxGeometry(w, .8, d, 2, .03), graphite, { x, z, y: -.1 }));
-  wall(-1.14, 0, .14, 1.12); wall(1.14, 0, .14, 1.12); wall(0, -.5, 2.4, .14); wall(0, .5, 2.4, .14);
-  mould.add(mesh(new BoxGeometry(2.3, .1, 1), graphite, { y: -.45 }));
-  const bar = mesh(new BoxGeometry(2.16, 1, .88), liquidGold);
-  mould.add(bar);
-  const stamp = engraving('999', 1.1, .5, '#6b4708', 760);
-  stamp.rotation.x = -Math.PI / 2;
-  mould.add(stamp);
-  mould.fill = (t) => {
-    const h = Math.max(.001, t * .62);
-    bar.scale.y = h;
-    bar.position.y = -.4 + h / 2;
-    stamp.position.y = -.4 + h + .006;
-  };
-  mould.cool = (t) => { stamp.material.opacity = t; stamp.visible = t > .01; };
-  mould.fill(0);
-  mould.cool(0);
-  return mould;
-}
-
-/** A graphite crucible, glowing at the lip. */
-export function createCrucible(liquidGold) {
-  const crucible = new Group();
-  const graphite = plastic('#303134', .62, { metalness: .35, side: DoubleSide });
-  crucible.add(mesh(lathe([[0, -.5], [.2, -.5], [.27, -.44], [.36, .1], [.38, .44], [.375, .5], [.335, .5], [.325, .42], [.3, .1], [.22, -.36], [0, -.4]], 72), graphite));
-  crucible.add(mesh(new TorusGeometry(.352, .018, 12, 72), new MeshStandardMaterial({ color: '#5a1e06', emissive: '#ff7a1f', emissiveIntensity: 1.3 }), { y: .492, rx: Math.PI / 2 }));
-  crucible.add(mesh(lathe([[.375, -.02], [.4, 0], [.4, .07], [.385, .09]], 72), gold));
-  for (const side of [-1, 1]) crucible.add(mesh(new CylinderGeometry(.045, .045, .16, 24), gold, { z: side * .45, y: .035, rx: Math.PI / 2 }));
-  crucible.add(mesh(new CylinderGeometry(.32, .3, .02, 60), liquidGold, { y: .4 }));
-  return crucible;
 }
